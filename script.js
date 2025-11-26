@@ -32,22 +32,19 @@ function getMovie() {
 
 function getMoviesByTitle(title){
   fetch(`http://omdbapi.com/?s=${title}&type=movie&r=json&apikey=dbd0d760`)
-  .then(response => response.json())
+  .then(response => response.json()) //
   .then(json => {
+    if(json.Response === "False") {
+      //Show error message
+      movieList.innerHTML = `<li>${json.Error}</li>`; // display message "movie not found"
+      return;
+    }
     movies = json.Search;
-    movieList.innerHtml = "";
-    movies.map((element) =>{
-      console.log(element)
-      createCard(element);
-      console.log(element.Title);
-    })
-    .forEach((element) =>{
-      movieList.append(element);
-    })
+    movieList.innerHTML = "";
 
-    // console.log(movies[0].Title);
-    // return movies;
-  })
+    loadMovies(movies);
+    console.log(json.Response)
+})
   .catch(err => {
     console.log(err);
   });
@@ -57,7 +54,7 @@ function createCard(movie){
 
     let card = document.createElement('li');
     card.classList.add('movie')
-    card.innerHTML = `<h3 class="title">${movie}</h3>
+    card.innerHTML = `<h3 class="title">${movie.Title}</h3>
     <h4 class="year"></h4>`;
 
     return card;
@@ -67,16 +64,18 @@ function createCard(movie){
 let movieListt = [];
 
 function loadMovies(arr) {
-  let movies = document.querySelector(".movieContainer");
+  // let movies = document.querySelector(".movieContainer");
   arr
     .map((element) => {
-      createCard(element);
+      console.log(element.Title);
+      // console.log(json.Response);
+      return(createCard(element));
     })
     .forEach((element) => {
-      movies.append(element);
+      movieList.appendChild(element);
     });
 
-  return movies;
+  // return movies;
 }
 
 searchBtn.addEventListener("click", () =>{
