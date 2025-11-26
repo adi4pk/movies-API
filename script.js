@@ -9,6 +9,10 @@ let searchBtn = document.querySelector(".search-btn");
 let movieList = document.querySelector(".movieContainer");
 let movies = [];
 
+// let infoBtn = card.querySelector(".info");
+
+
+
 
 function getMovie() {
   fetch(`http://www.omdbapi.com/?apikey=dbd0d760&t=Fight+Club&y=1999&plot=full&page=3`)
@@ -43,6 +47,7 @@ function getMoviesByTitle(title){
     movieList.innerHTML = "";
 
     loadMovies(movies);
+    
     console.log(json.Response)
 })
   .catch(err => {
@@ -55,7 +60,9 @@ function createCard(movie){
     let card = document.createElement('li');
     card.classList.add('movie')
     card.innerHTML = `<h3 class="title">${movie.Title}</h3>
-    <h4 class="year"></h4>`;
+    <h5 class="info">See Details</h5>
+    <h4 class="year">Year: ${movie.Year}</h4>
+    <img src=${movie.Poster} class="movie-poster">`;
 
     return card;
 
@@ -74,6 +81,8 @@ function loadMovies(arr) {
     .forEach((element) => {
       movieList.appendChild(element);
     });
+    
+
 
   // return movies;
 }
@@ -81,4 +90,20 @@ function loadMovies(arr) {
 searchBtn.addEventListener("click", () =>{
   let movie = movieTitle.value;
   getMoviesByTitle(movie)
+})
+
+function getMovieInfo(title){
+  fetch(`http://omdbapi.com/?t=${title}&y=2005&type=movie&apikey=dbd0d760`)
+  .then(response => response.json())
+  .then(json => json.results)
+}
+
+
+movieList.addEventListener("click", (ev) =>{
+  let obj = ev.target;
+  if(obj.classList.contains("info")){
+    console.log("test", obj.parentNode);
+    console.log(obj.parentNode.firstChild );
+    // getMovieInfo()
+  }
 })
